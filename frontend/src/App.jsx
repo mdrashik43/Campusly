@@ -29,7 +29,7 @@ function ConfirmEmail() {
   }, []);
   return (
     <main className="center">
-      <h2>Vibe Match</h2>
+      <h2>Campusly</h2>
       <p>{msg}</p>
       <a href="/">Go to the app</a>
     </main>
@@ -456,12 +456,12 @@ export default function App() {
 
   const logout = () => api("/auth/logout/", { method: "POST" }).catch(() => {}).finally(() => { tokenStore.clear(); setUser(null); });
   if (!user)
-    return <div className="app"><div className="top"><span className="brand">Vibe Match</span><span className="chip">University students · 18+</span></div>
+    return <div className="app"><div className="top"><span className="brand">Campusly</span><span className="chip">University students · 18+</span></div>
       <Auth onAuth={(u, isNew) => { setUser(u); setWelcome(isNew); setView(isNew ? "profile" : "home"); }} /></div>;
 
   return (
     <div className="app">
-      <div className="top"><span className="brand">Vibe Match</span><div className="actions">
+      <div className="top"><span className="brand">Campusly</span><div className="actions">
         <button className="pill" onClick={() => setView("alerts")}>{unread ? `Alerts (${unread})` : "Alerts"}</button>
         <button className="pill" onClick={logout}>Log out</button>
       </div></div>

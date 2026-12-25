@@ -22,7 +22,7 @@ INSTALLED_APPS = [
     "corsheaders",
     # existing app (preserved)
     "myapp",
-    # Vibe Match apps
+    # Campusly apps
     "accounts",
     "profiles",
     "matching",
@@ -136,7 +136,7 @@ GAME_DAILY_SESSION_LIMIT = config("GAME_DAILY_SESSION_LIMIT", default=20, cast=i
 
 # --- Email (console backend in development: links print in the terminal) ------
 EMAIL_BACKEND = config("EMAIL_BACKEND", default="accounts.mail.PlainConsoleEmailBackend")
-DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="Vibe Match <no-reply@vibematch.local>")
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="Campusly <no-reply@vibematch.local>")
 FRONTEND_URL = config("FRONTEND_URL", default="http://localhost:5173").rstrip("/")
 EMAIL_CONFIRM_MAX_AGE = 60 * 60 * 24 * 3  # confirmation links last 3 days
 

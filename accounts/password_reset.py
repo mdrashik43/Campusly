@@ -42,7 +42,7 @@ class ForgotPasswordView(_Public):
             link = f"{settings.FRONTEND_URL}/reset-password?uid={uid}&token={default_token_generator.make_token(user)}"
             try:
                 send_mail(
-                    "Reset your Vibe Match password",
+                    "Reset your Campusly password",
                     f"Set a new password:\n{link}\n\nIf you did not ask for this, ignore this message.",
                     settings.DEFAULT_FROM_EMAIL,
                     [user.email],

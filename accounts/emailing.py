@@ -21,8 +21,8 @@ def send_confirmation_email(user) -> bool:
     link = f"{settings.FRONTEND_URL}/confirm-email?token={make_token(user)}"
     try:
         send_mail(
-            "Confirm your Vibe Match email",
-            f"Welcome to Vibe Match!\n\nConfirm your university email:\n{link}\n\n"
+            "Confirm your Campusly email",
+            f"Welcome to Campusly!\n\nConfirm your university email:\n{link}\n\n"
             "If you did not sign up, ignore this message.",
             settings.DEFAULT_FROM_EMAIL,
             [user.email],

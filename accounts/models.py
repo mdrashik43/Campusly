@@ -128,7 +128,7 @@ class VerificationRequest(models.Model):
         self.user.is_university_verified = True
         self.user.university = self.university
         self.user.save(update_fields=["is_university_verified", "university"])
-        self._notify("Verification approved", "You are verified. You can now join Vibe Match.")
+        self._notify("Verification approved", "You are verified. You can now join Campusly.")
 
     def reject(self, reviewer, reason=""):
         self._review(reviewer, self.Status.REJECTED, reason)

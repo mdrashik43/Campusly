@@ -1,4 +1,4 @@
-# Vibe Match
+# Campusly
 
 *Discover Your People. Find Your Vibe.*
 

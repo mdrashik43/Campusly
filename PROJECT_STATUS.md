@@ -1,4 +1,4 @@
-# Vibe Match — Project Status
+# Campusly — Project Status
 
 _Audit date: 2026-12-24. Based on the `main` branch of `mdrashik43/Dating_apps` (4 commits, latest `91ed06b`)._
 _Method: read all backend source, ran `check`, `makemigrations --check`, a fresh `migrate`, the full test suite, and a live end-to-end API walkthrough (SQLite). Frontend was installed and built._
@@ -30,7 +30,7 @@ _Method: read all backend source, ran `check`, `makemigrations --check`, a fresh
 
 ## 1a. Product requirement: inter-university (decided)
 
-UIU is the first university, but Vibe Match is a multi-university product from the start.
+UIU is the first university, but Campusly is a multi-university product from the start.
 
 - Adding a university = adding a `University` row (name + `email_domain`). No code change.
 - Each profile gets a visibility setting: `only_my_university` (default) or `all_universities`.
