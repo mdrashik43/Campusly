@@ -31,6 +31,10 @@ class Profile(models.Model):
         FRIENDSHIP = "friendship", "Friendship"
         BOTH = "both", "Open to both"
 
+    class Visibility(models.TextChoices):
+        ONLY_MY_UNIVERSITY = "only_my_university", "Only my university"
+        ALL_UNIVERSITIES = "all_universities", "All universities"
+
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile")
     display_name = models.CharField(max_length=60)
     date_of_birth = models.DateField(validators=[validate_adult])
@@ -43,6 +47,22 @@ class Profile(models.Model):
     is_discoverable = models.BooleanField(default=False)
     consent_mystery_game = models.BooleanField(
         default=False, help_text="Explicit opt-in to appear in Guess Your Vibe."
+    )
+    consent_anon_chat = models.BooleanField(
+        default=False, help_text="Explicit opt-in to be paired in Anonymous Chat."
+    )
+    anon_chat_with = models.CharField(
+        max_length=12,
+        choices=[("any", "Anyone"), *Gender.choices],
+        default="any",
+        help_text="Which gender this student is willing to chat with anonymously.",
+    )
+    visibility = models.CharField(
+        max_length=20,
+        choices=Visibility.choices,
+        default=Visibility.ONLY_MY_UNIVERSITY,
+        help_text="Who may find this student: own university only, or other universities "
+        "whose students also chose 'all universities'.",
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

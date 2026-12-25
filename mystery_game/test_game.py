@@ -124,7 +124,7 @@ class GuessAndRevealTests(APITestCase):
         self.assertEqual(r.status_code, 200)
         p = r.json()["profile"]
         self.assertEqual(p["display_name"], "Zorblax")
-        self.assertEqual(set(p), {"display_name", "age", "gender", "looking_for", "bio", "department", "batch", "photos"})
+        self.assertEqual(set(p), {"display_name", "age", "gender", "looking_for", "bio", "department", "batch", "university", "photos"})
         for secret in (self.them.email, str(self.them.pk), "2001-01-15"):
             self.assertNotIn(secret, r.content.decode())
 
@@ -227,3 +227,83 @@ class DecisionTests(APITestCase):
         second = GameSession.objects.get(pk=r.json()["id"]).mystery_user
         self.assertNotEqual(first, second)
         self.assertIn(second, (self.b, c3))
+
+
+class CrossUniversityTests(APITestCase):
+    """Students from different universities meet only if BOTH chose 'all universities'."""
+
+    ALL = "all_universities"
+
+    def setUp(self):
+        super().setUp()
+        self.other = University.objects.create(name="Other University", short_name="OU", email_domain="ou.edu.bd")
+
+    def _abroad(self, email, visibility, name="Visitor"):
+        u = self.player(email, name=name)
+        u.university = self.other
+        u.save(update_fields=["university"])
+        Profile.objects.filter(user=u).update(visibility=visibility)
+        return u
+
+    def _home(self, email, visibility):
+        u = self.player(email)
+        Profile.objects.filter(user=u).update(visibility=visibility)
+        return u
+
+    def test_default_is_own_university_only(self):
+        me = self._home("me@uiu.ac.bd", "only_my_university")
+        self._abroad("v@ou.edu.bd", "only_my_university")
+        self.assertEqual(self.client_for(me).post(S).status_code, 404)
+
+    def test_both_opted_in_can_meet_and_university_shows_only_after_reveal(self):
+        me = self._home("me@uiu.ac.bd", self.ALL)
+        self._abroad("v@ou.edu.bd", self.ALL)
+        c = self.client_for(me)
+        started = c.post(S)
+        self.assertEqual(started.status_code, 201)
+        self.assertNotIn("Other University", started.content.decode())
+        self.assertNotIn("OU", started.content.decode())
+        sid = started.json()["id"]
+        revealed = c.post(f"{S}{sid}/reveal/")
+        self.assertEqual(revealed.status_code, 200)
+        self.assertEqual(revealed.json()["profile"]["university"], "OU")
+
+    def test_one_sided_opt_in_is_not_enough(self):
+        me = self._home("me@uiu.ac.bd", self.ALL)
+        self._abroad("v@ou.edu.bd", "only_my_university")
+        self.assertEqual(self.client_for(me).post(S).status_code, 404)
+        GameSession.objects.all().delete()
+        Profile.objects.filter(user=me).update(visibility="only_my_university")
+        Profile.objects.filter(user__email="v@ou.edu.bd").update(visibility=self.ALL)
+        self.assertEqual(self.client_for(me).post(S).status_code, 404)
+
+    def test_same_university_still_works_with_default_settings(self):
+        me = self._home("me@uiu.ac.bd", "only_my_university")
+        self._home("same@uiu.ac.bd", "only_my_university")
+        self.assertEqual(self.client_for(me).post(S).status_code, 201)
+
+    def test_reveal_refused_if_they_narrow_visibility_after_session_started(self):
+        me = self._home("me@uiu.ac.bd", self.ALL)
+        v = self._abroad("v@ou.edu.bd", self.ALL)
+        c = self.client_for(me)
+        sid = c.post(S).json()["id"]
+        Profile.objects.filter(user=v).update(visibility="only_my_university")
+        self.assertEqual(c.post(f"{S}{sid}/reveal/").status_code, 409)
+
+    def test_cross_university_mutual_like_matches(self):
+        me = self._home("me@uiu.ac.bd", self.ALL)
+        v = self._abroad("v@ou.edu.bd", self.ALL)
+        Swipe.objects.create(actor=v, target=me, action="like")
+        c = self.client_for(me)
+        sid = c.post(S).json()["id"]
+        c.post(f"{S}{sid}/reveal/")
+        r = c.post(f"{S}{sid}/decision/", {"action": "like"}, format="json")
+        self.assertTrue(r.json()["matched"])
+        listing = c.get("/api/matches/").json()
+        self.assertEqual(listing[0]["profile"]["university"], "OU")
+
+    def test_blocked_cross_university_student_is_never_offered(self):
+        me = self._home("me@uiu.ac.bd", self.ALL)
+        v = self._abroad("v@ou.edu.bd", self.ALL)
+        Block.objects.create(blocker=me, blocked=v)
+        self.assertEqual(self.client_for(me).post(S).status_code, 404)

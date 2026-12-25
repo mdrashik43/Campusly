@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { api, fetchBlob, tokenStore } from "./api";
+import AnonChat from "./AnonChat";
+import Home from "./Home";
+import SafetyMenu from "./SafetyMenu";
+import Discover from "./Discover";
+import "./design.css";
 
 const Err = ({ e }) => (e ? <p className="err" role="alert">{e}</p> : null);
 
@@ -56,6 +61,7 @@ function Auth({ onAuth }) {
       <button className="btn link" onClick={() => setMode(mode === "login" ? "signup" : "login")}>
         {mode === "login" ? "New here? Sign up" : "Have an account? Log in"}
       </button>
+      {mode === "login" && <a className="btn link" href="/forgot-password">Forgot password?</a>}
     </main>
   );
 }
@@ -67,7 +73,7 @@ function AuthImage({ url, alt }) {
     fetchBlob(url).then((x) => { u = x; setSrc(x); }).catch(() => {});
     return () => u && URL.revokeObjectURL(u);
   }, [url]);
-  return src ? <img src={src} alt={alt} style={{ width: "100%", maxHeight: 300, objectFit: "cover", borderRadius: 16 }} /> : null;
+  return src ? <img src={src} alt={alt} style={{ width: "100%", maxHeight: 460, objectFit: "contain", borderRadius: 16 }} /> : null;
 }
 
 function ProfileCard({ p }) {
@@ -75,7 +81,7 @@ function ProfileCard({ p }) {
     <div className="card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       {p.photos?.map((ph) => <AuthImage key={ph.id} url={ph.url} alt={`Photo of ${p.display_name}`} />)}
       <h2>{p.display_name}, {p.age}</h2>
-      <p className="muted" style={{ margin: 0 }}>{[p.department, p.batch].filter(Boolean).join(" · ")}</p>
+      <p className="muted" style={{ margin: 0 }}>{[p.university, p.department, p.batch].filter(Boolean).join(" · ")}</p>
       {p.bio && <p style={{ margin: 0 }}>{p.bio}</p>}
     </div>
   );
@@ -200,7 +206,7 @@ function ChatRoom({ conv, onBack }) {
     return next;
   });
   const poll = () => api(`/chat/conversations/${conv.id}/messages/${last.current ? `?after=${last.current}` : ""}`).then(merge).catch(() => {});
-  useEffect(() => { poll(); const t = setInterval(poll, 4000); return () => clearInterval(t); }, []);
+  useEffect(() => { poll(); const t = setInterval(() => document.hidden || poll(), 4000); return () => clearInterval(t); }, []);
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs]);
   const send = (e) => {
     e.preventDefault();
@@ -212,6 +218,7 @@ function ChatRoom({ conv, onBack }) {
         <button className="btn link" style={{ flex: "0 0 auto" }} onClick={onBack}>Back</button>
         <h2>{conv.profile.display_name}</h2>
       </div>
+      <SafetyMenu matchId={conv.match_id} onBlocked={onBack} />
       <div className="msgs">
         {msgs.length === 0 && <p className="muted center">Say hello.</p>}
         {msgs.map((m) => <div key={m.id} className={`bubble ${m.mine ? "mine" : ""}`}>{m.body}</div>)}
@@ -245,7 +252,7 @@ function Matches() {
           {c.last_message && <p className="muted" style={{ margin: "8px 0 0" }}>{c.last_message.mine ? "You: " : ""}{c.last_message.body}</p>}
           <div className="row">
             <button className="btn" onClick={() => setChat(c)}>Message{c.unread ? ` (${c.unread} new)` : ""}</button>
-            <button className="btn link" onClick={() => unmatch(c.match_id)}>Unmatch</button>
+            <button className="btn link" onClick={() => window.confirm(`Unmatch ${c.profile.display_name}? The chat will close.`) && unmatch(c.match_id)}>Unmatch</button>
           </div>
         </div>
       ))}
@@ -336,7 +343,7 @@ function Blocks() {
   );
 }
 
-const EMPTY = { display_name: "", date_of_birth: "", gender: "female", looking_for: "both", department: "", batch: "", bio: "", is_discoverable: false, consent_mystery_game: false };
+const EMPTY = { display_name: "", date_of_birth: "", gender: "female", looking_for: "both", department: "", batch: "", bio: "", is_discoverable: false, consent_mystery_game: false, consent_anon_chat: false, anon_chat_with: "any", visibility: "only_my_university" };
 
 function Profile({ user }) {
   const [f, setF] = useState(EMPTY);
@@ -381,8 +388,16 @@ function Profile({ user }) {
           <label>Batch<input className="input" value={f.batch} onChange={set("batch")} /></label>
         </div>
         <label>Bio<textarea className="input" maxLength={500} value={f.bio} onChange={set("bio")} /></label>
+        <label>Who can find me
+          <select className="input" value={f.visibility} onChange={set("visibility")}>
+            <option value="only_my_university">Only students from my university</option>
+            <option value="all_universities">Students from all universities</option>
+          </select>
+        </label>
         <label className="check"><input type="checkbox" checked={f.is_discoverable} onChange={set("is_discoverable")} /> Let other students find me</label>
         <label className="check"><input type="checkbox" checked={f.consent_mystery_game} onChange={set("consent_mystery_game")} /> I agree to appear in Guess Your Vibe</label>
+        <label className="check"><input type="checkbox" checked={f.consent_anon_chat} onChange={set("consent_anon_chat")} /> Join Anonymous Chat</label>
+        <label>Chat with<select className="input" value={f.anon_chat_with} onChange={set("anon_chat_with")}>{["any", "female", "male", "non_binary", "other"].map((g) => <option key={g}>{g}</option>)}</select></label>
         <Err e={err} />
         {saved && <p className="ok">Saved.</p>}
         <button className="btn" disabled={busy}>Save profile</button>
@@ -419,7 +434,7 @@ function Clues() {
 export default function App() {
   const [user, setUser] = useState(null);
   const [ready, setReady] = useState(false);
-  const [view, setView] = useState("play");
+  const [view, setView] = useState("home");
   const [welcome, setWelcome] = useState(false);
   const [unread, setUnread] = useState(0);
 
@@ -432,7 +447,7 @@ export default function App() {
     if (!user) return;
     const check = () => api("/notifications/").then((d) => setUnread(d.unread)).catch(() => {});
     check();
-    const t = setInterval(check, 30000);
+    const t = setInterval(() => document.hidden || check(), 60000);
     return () => clearInterval(t);
   }, [user]);
 
@@ -441,22 +456,27 @@ export default function App() {
 
   const logout = () => api("/auth/logout/", { method: "POST" }).catch(() => {}).finally(() => { tokenStore.clear(); setUser(null); });
   if (!user)
-    return <div className="app"><div className="top"><span className="brand">Vibe Match</span><span className="chip">UIU students · 18+</span></div>
-      <Auth onAuth={(u, isNew) => { setUser(u); setWelcome(isNew); setView(isNew ? "profile" : "play"); }} /></div>;
+    return <div className="app"><div className="top"><span className="brand">Vibe Match</span><span className="chip">University students · 18+</span></div>
+      <Auth onAuth={(u, isNew) => { setUser(u); setWelcome(isNew); setView(isNew ? "profile" : "home"); }} /></div>;
 
   return (
     <div className="app">
-      <div className="top"><span className="brand">Vibe Match</span><span className="chip">{user.email}</span></div>
+      <div className="top"><span className="brand">Vibe Match</span><div className="actions">
+        <button className="pill" onClick={() => setView("alerts")}>{unread ? `Alerts (${unread})` : "Alerts"}</button>
+        <button className="pill" onClick={logout}>Log out</button>
+      </div></div>
       {welcome && view === "profile" && <p className="ok" style={{ margin: "12px 24px 0" }}>Account created. Check your email to confirm it, then set up your profile.</p>}
+      {view === "home" && <Home go={setView} />}
+      {view === "discover" && <Discover ProfileCard={ProfileCard} />}
       {view === "play" && <Play goProfile={() => setView("profile")} />}
+      {view === "anon" && <AnonChat ProfileCard={ProfileCard} />}
       {view === "matches" && <Matches />}
       {view === "alerts" && <Alerts onRead={setUnread} />}
       {view === "profile" && <Profile user={user} />}
       <nav aria-label="Main">
-        {[["play", "Play"], ["matches", "Matches"], ["alerts", unread ? `Alerts (${unread})` : "Alerts"], ["profile", "Profile"]].map(([k, l]) => (
+        {[["home", "Home"], ["discover", "Discover"], ["play", "Play"], ["matches", "Matches"], ["profile", "Profile"]].map(([k, l]) => (
           <button key={k} className={view === k ? "on" : ""} onClick={() => setView(k)}>{l}</button>
         ))}
-        <button onClick={logout}>Log out</button>
       </nav>
     </div>
   );

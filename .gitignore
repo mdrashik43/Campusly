@@ -1,4 +1,3 @@
-
 # Python virtual environment
 venv/
 env/
@@ -36,3 +35,15 @@ dist/
 .DS_Store
 Thumbs.db
 
+# Build/backup archives
+*.zip
+---
+ignored: env/
+ignored: venv/
+ignored: .env
+ignored: db.sqlite3
+ignored: private_media/
+ignored: node_modules/
+ignored: __pycache__/
+ignored: frontend/dist/
+ignored: *.zip

@@ -1,8 +1,10 @@
 from django.urls import path
 
-from . import views
+from . import password_reset, views
 
 urlpatterns = [
+    path("password/forgot/", password_reset.ForgotPasswordView.as_view(), name="password-forgot"),
+    path("password/reset/", password_reset.ResetPasswordView.as_view(), name="password-reset"),
     path("register/", views.RegisterView.as_view(), name="register"),
     path("login/", views.LoginView.as_view(), name="login"),
     path("logout/", views.LogoutView.as_view(), name="logout"),

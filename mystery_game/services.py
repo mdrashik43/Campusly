@@ -31,11 +31,27 @@ def _blocked_ids(user):
     return set(a) | set(b)
 
 
+ALL_UNIS = Profile.Visibility.ALL_UNIVERSITIES
+
+
+def _visibility(user):
+    return Profile.objects.filter(user=user).values_list("visibility", flat=True).first()
+
+
+def _university_allows(target, player) -> bool:
+    """Same university, or BOTH students chose to be visible to all universities."""
+    if not player.university_id or not target.university_id:
+        return False
+    if target.university_id == player.university_id:
+        return True
+    return _visibility(player) == ALL_UNIS and _visibility(target) == ALL_UNIS
+
+
 def is_available(target, player) -> bool:
     """Is `target` still a consenting, verified, unblocked student for `player`?"""
     if not (target.is_active and target.is_university_verified):
         return False
-    if not player.university_id or target.university_id != player.university_id:
+    if not _university_allows(target, player):
         return False
     if not Profile.objects.filter(user=target, is_discoverable=True, consent_mystery_game=True).exists():
         return False
@@ -45,11 +61,14 @@ def is_available(target, player) -> bool:
 def candidates_for(player):
     if not player.university_id:
         return User.objects.none()
+    scope = Q(university_id=player.university_id)
+    if _visibility(player) == ALL_UNIS:
+        scope |= Q(profile__visibility=ALL_UNIS)
     return (
         User.objects.filter(
+            scope,
             is_active=True,
             is_university_verified=True,
-            university_id=player.university_id,
             profile__is_discoverable=True,
             profile__consent_mystery_game=True,
         )

@@ -6,9 +6,16 @@ from mystery_game.models import GameSession
 from .models import Block
 
 
-def resolve_target(user, session_id=None, match_id=None):
+def resolve_target(user, session_id=None, match_id=None, anon_room_id=None):
     """Identities are hidden in the game, so reports/blocks refer to a session
     or match the caller is part of. Anything else returns None (404)."""
+    if anon_room_id is not None:
+        from anon_chat.models import AnonParticipant
+
+        if not AnonParticipant.objects.filter(user=user, room_id=anon_room_id).exists():
+            return None
+        theirs = AnonParticipant.objects.filter(room_id=anon_room_id).exclude(user=user).first()
+        return theirs.user if theirs else None
     if session_id is not None:
         s = GameSession.objects.filter(pk=session_id, player=user).select_related("mystery_user").first()
         return s.mystery_user if s else None
@@ -24,3 +31,6 @@ def block_user(blocker, target):
     Match.objects.filter(pair).update(is_active=False)
     sess = Q(player=blocker, mystery_user=target) | Q(player=target, mystery_user=blocker)
     GameSession.objects.filter(sess, status__in=["active", "revealed"]).update(status="abandoned")
+    from anon_chat.services import end_rooms_between
+
+    end_rooms_between(blocker, target)

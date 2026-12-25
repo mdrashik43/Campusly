@@ -11,10 +11,11 @@ from .models import Report
 class _TargetSerializer(serializers.Serializer):
     session_id = serializers.IntegerField(required=False)
     match_id = serializers.IntegerField(required=False)
+    anon_room_id = serializers.IntegerField(required=False)
 
     def validate(self, attrs):
-        if ("session_id" in attrs) == ("match_id" in attrs):
-            raise serializers.ValidationError("Provide exactly one of session_id or match_id.")
+        if sum(k in attrs for k in ("session_id", "match_id", "anon_room_id")) != 1:
+            raise serializers.ValidationError("Provide exactly one of session_id, match_id or anon_room_id.")
         return attrs
 
 
@@ -25,7 +26,7 @@ class _ReportSerializer(_TargetSerializer):
 
 def _target(request, s):
     return services.resolve_target(
-        request.user, s.validated_data.get("session_id"), s.validated_data.get("match_id")
+        request.user, s.validated_data.get("session_id"), s.validated_data.get("match_id"), s.validated_data.get("anon_room_id")
     )
 
 
@@ -51,7 +52,23 @@ class ReportView(APIView):
         target = _target(request, s)
         if target is None:
             return Response({"detail": "Not found."}, status=404)
+        room_id = s.validated_data.get("anon_room_id")
+        evidence = ""
+        if room_id is not None:
+            from anon_chat.services import evidence_snapshot
+
+            evidence = evidence_snapshot(room_id, request.user)
+        elif s.validated_data.get("match_id") is not None:
+            from chat.models import Message
+
+            msgs = Message.objects.filter(conversation__match_id=s.validated_data["match_id"]).order_by("-id")[:200]
+            evidence = "\n".join(
+                f"[{m.created_at:%Y-%m-%d %H:%M}] {'reporter' if m.sender_id == request.user.pk else 'reported'}: {m.body}"
+                for m in list(msgs)[::-1]
+            )
         Report.objects.create(
+            anon_room_id=room_id,
+            evidence=evidence,
             reporter=request.user,
             reported_user=target,
             reason=s.validated_data["reason"],

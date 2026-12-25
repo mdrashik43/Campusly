@@ -10,7 +10,7 @@ class ProfileSerializer(serializers.ModelSerializer):
         model = Profile
         fields = [
             "display_name", "date_of_birth", "age", "gender", "looking_for", "bio",
-            "department", "batch", "is_discoverable", "consent_mystery_game",
+            "department", "batch", "is_discoverable", "consent_mystery_game", "visibility", "consent_anon_chat", "anon_chat_with",
         ]
 
     def validate_display_name(self, value):
@@ -26,7 +26,12 @@ class ProfileSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         user = self.context["request"].user
-        goes_public = attrs.get("is_discoverable") or attrs.get("consent_mystery_game")
+        goes_public = (
+            attrs.get("is_discoverable")
+            or attrs.get("consent_mystery_game")
+            or attrs.get("consent_anon_chat")
+            or attrs.get("visibility") == Profile.Visibility.ALL_UNIVERSITIES
+        )
         if goes_public and not user.is_university_verified:
             raise serializers.ValidationError(
                 "You must be university-verified before your profile can be discoverable."

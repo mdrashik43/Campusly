@@ -17,7 +17,9 @@ class MatchListView(APIView):
     permission_classes = [IsUniversityVerified]
 
     def get(self, request):
-        qs = _mine(request.user).select_related("user_a__profile", "user_b__profile", "conversation")
+        qs = _mine(request.user).select_related(
+            "user_a__profile", "user_b__profile", "user_a__university", "user_b__university", "conversation"
+        )
         out = []
         for m in qs.order_by("-created_at"):
             other = m.user_b if m.user_a_id == request.user.pk else m.user_a

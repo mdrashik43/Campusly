@@ -35,6 +35,10 @@ class Report(models.Model):
     reason = models.CharField(max_length=15, choices=Reason.choices)
     details = models.TextField(max_length=1000, blank=True)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.OPEN)
+    anon_room = models.ForeignKey(
+        "anon_chat.AnonRoom", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    evidence = models.TextField(blank=True, help_text="Copy of the chat at report time.")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

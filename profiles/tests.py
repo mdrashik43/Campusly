@@ -86,3 +86,26 @@ class ProfileApiTests(APITestCase):
         self.client_for(b).post(URL, payload(display_name="Bob"), format="json")
         self.assertEqual(self.client_for(a).get(URL).json()["display_name"], "Alice")
         self.assertEqual(self.client_for(b).get(URL).json()["display_name"], "Bob")
+
+
+class VisibilitySettingTests(APITestCase):
+    def test_default_and_gate(self):
+        unverified = make_user("u@uiu.ac.bd", university=self.uni)
+        c = self.client_for(unverified)
+        r = c.post(URL, payload(), format="json")
+        self.assertEqual(r.json()["visibility"], "only_my_university")
+        r = c.patch(URL, {"visibility": "all_universities"}, format="json")
+        self.assertEqual(r.status_code, 400)  # must be verified first
+
+    def test_verified_student_can_widen_and_narrow(self):
+        c = self.client_for(self.verified_user())
+        c.post(URL, payload(), format="json")
+        r = c.patch(URL, {"visibility": "all_universities"}, format="json")
+        self.assertEqual((r.status_code, r.json()["visibility"]), (200, "all_universities"))
+        r = c.patch(URL, {"visibility": "only_my_university"}, format="json")
+        self.assertEqual(r.json()["visibility"], "only_my_university")
+
+    def test_rejects_unknown_value(self):
+        c = self.client_for(self.verified_user())
+        c.post(URL, payload(), format="json")
+        self.assertEqual(c.patch(URL, {"visibility": "everyone"}, format="json").status_code, 400)
