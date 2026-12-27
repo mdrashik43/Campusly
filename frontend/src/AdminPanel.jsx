@@ -19,7 +19,7 @@ export default function AdminPanel() {
 
   if (!ready) return <div className="app panel"><p className="muted">Loading...</p></div>;
   return (
-    <div className="app panel">
+    <div className={user?.is_staff ? "app panel shell" : "app panel"}>
       <div className="top"><span className="brand">Campusly Admin</span>
         {user && <button className="pill" onClick={logout}>Log out</button>}</div>
       {!user ? <Login onLogin={setUser} /> : !user.is_staff ? <div className="card">This account is not an admin. Log out and use your admin account.</div> : <>
@@ -69,14 +69,90 @@ const Status = ({ data, err, empty }) => <>
   {data && data.length === 0 && <p className="card">{empty}</p>}
 </>;
 
+// counts from 0 to 1 once, to drive every number, ring and bar together
+function useGrow() {
+  const [t, setT] = useState(matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0);
+  useEffect(() => {
+    if (t === 1) return;
+    let id, start;
+    const step = (now) => {
+      start ??= now;
+      const p = Math.min((now - start) / 1400, 1);
+      setT(p === 1 ? 1 : 1 - (1 - p) ** 3);
+      if (p < 1) id = requestAnimationFrame(step);
+    };
+    id = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(id);
+  }, []);
+  return t;
+}
+
+const pct = (n, of) => (of ? Math.round((n / of) * 100) : 0);
+
+function Speedometer({ value, t, note }) {
+  const v = value * t;
+  return (
+    <section className="box gauge">
+      <h3>Reports handled</h3>
+      <svg viewBox="0 0 220 130" role="img" aria-label={`${value}% of reports handled`}>
+        <defs><linearGradient id="arc"><stop offset="0" stopColor="#FF5C8A" /><stop offset=".5" stopColor="#FFB547" /><stop offset="1" stopColor="#25C7A0" /></linearGradient></defs>
+        <path d="M20 115 A90 90 0 0 1 200 115" className="track" />
+        <path d="M20 115 A90 90 0 0 1 200 115" className="fill" stroke="url(#arc)" pathLength="100" strokeDasharray={`${v} 100`} />
+        <g style={{ transform: `rotate(${v * 1.8 - 90}deg)`, transformOrigin: "110px 115px" }}><path d="M107 115 L110 40 L113 115 Z" fill="#fff" /></g>
+        <circle cx="110" cy="115" r="8" fill="#fff" />
+      </svg>
+      <b className="big">{Math.round(v)}%</b>
+      <p>{note}</p>
+    </section>
+  );
+}
+
+function Ring({ label, value, t, color }) {
+  return (
+    <div className="ring">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="42" className="track" />
+        <circle cx="50" cy="50" r="42" className="fill" stroke={color} pathLength="100" strokeDasharray={`${value * t} 100`} transform="rotate(-90 50 50)" />
+        <text x="50" y="57">{Math.round(value * t)}%</text>
+      </svg>
+      <span>{label}</span>
+    </div>
+  );
+}
+
 function Dashboard() {
   const { data, err } = useData("/panel/stats/");
-  const labels = { students: "Students", verified: "Verified", new_this_week: "New this week", suspended: "Suspended",
-    open_reports: "Open reports", pending_verifications: "Waiting for verification", matches: "Matches" };
-  return <>
-    <Status data={data} err={err} />
-    {data && <div className="stats">{Object.entries(labels).map(([k, l]) => <div className="card stat" key={k}><b>{data[k]}</b><span className="muted">{l}</span></div>)}</div>}
-  </>;
+  if (!data) return <Status data={data} err={err} />;
+  return <Meters d={data} />;
+}
+
+function Meters({ d }) {
+  const t = useGrow();
+  const tiles = [["Students", d.students, "#8055F6"], ["New this week", d.new_this_week, "#55A8F5"], ["Matches", d.matches, "#FF5C8A"],
+    ["Open reports", d.open_reports, "#FFB547"], ["Waiting to verify", d.pending_verifications, "#25C7A0"], ["Suspended", d.suspended, "#FF5C8A"]];
+  const funnel = [["Registered", d.students, "#8055F6"], ["Verified", d.verified, "#55A8F5"], ["Made a profile", d.with_profile, "#25C7A0"], ["Visible to others", d.discoverable, "#FFB547"]];
+  return (
+    <div className="dash">
+      <div className="tiles">{tiles.map(([l, n, c]) => <div className="box tile-s" key={l} style={{ "--c": c }}><b className="big">{Math.round(n * t).toLocaleString()}</b><span>{l}</span></div>)}</div>
+      <Speedometer t={t} value={d.total_reports ? pct(d.total_reports - d.open_reports, d.total_reports) : 100}
+        note={d.open_reports ? `${d.open_reports} waiting for you` : "Nothing is waiting"} />
+      <section className="box">
+        <h3>Community health</h3>
+        <div className="rings">
+          <Ring label="Verified" t={t} color="#55A8F5" value={pct(d.verified, d.students)} />
+          <Ring label="In good standing" t={t} color="#25C7A0" value={pct(d.students - d.suspended, d.students)} />
+          <Ring label="New this week" t={t} color="#FF5C8A" value={pct(d.new_this_week, d.students)} />
+        </div>
+      </section>
+      <section className="box wide">
+        <h3>From sign-up to being discovered</h3>
+        {funnel.map(([l, n, c]) => <div className="bar" key={l}>
+          <div><span>{l}</span><span>{n.toLocaleString()} ({pct(n, d.students)}%)</span></div>
+          <div className="rail" role="progressbar" aria-label={l} aria-valuenow={pct(n, d.students)} aria-valuemin="0" aria-valuemax="100"><i style={{ width: `${pct(n, d.students) * t}%`, background: c }} /></div>
+        </div>)}
+      </section>
+    </div>
+  );
 }
 
 function Reports() {

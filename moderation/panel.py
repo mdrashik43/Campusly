@@ -33,6 +33,9 @@ class StatsView(_Staff):
             "open_reports": Report.objects.filter(status=Report.Status.OPEN).count(),
             "pending_verifications": VerificationRequest.objects.filter(status="pending").count(),
             "matches": Match.objects.filter(is_active=True).count(),
+            "total_reports": Report.objects.count(),
+            "with_profile": _students().filter(profile__isnull=False).count(),
+            "discoverable": _students().filter(profile__is_discoverable=True).count(),
         })
 
 
