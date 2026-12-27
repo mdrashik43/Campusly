@@ -10,7 +10,9 @@ from .models import Match
 
 
 def _mine(user):
-    return Match.objects.filter(Q(user_a=user) | Q(user_b=user), is_active=True)
+    return Match.objects.filter(
+        Q(user_a=user) | Q(user_b=user), is_active=True, user_a__is_active=True, user_b__is_active=True
+    )
 
 
 class MatchListView(APIView):

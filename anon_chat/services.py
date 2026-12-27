@@ -123,19 +123,25 @@ def _other_seat(room, user):
 def state(room, user):
     """The other student is only a gender until both reveal."""
     me, other = room.participants.get(user=user), _other_seat(room, user)
+    if other is None:  # their account was deleted
+        if room.status == AnonRoom.Status.ACTIVE:
+            _close(room)
+        profile = None
+    else:
+        profile = _profile(other.user)
     data = {
         "id": room.pk,
-        "status": room.status,
-        "other_gender": other.user.profile.gender,
+        "status": room.status if other else AnonRoom.Status.ENDED,
+        "other_gender": profile.gender if profile else "",
         "i_want_reveal": me.wants_reveal,
-        "they_want_reveal": other.wants_reveal,
+        "they_want_reveal": bool(other and other.wants_reveal),
         "messages": [
             {"id": m.pk, "body": m.body, "mine": m.sender_id == user.pk}
             for m in list(room.messages.order_by("-id")[:200])[::-1]
         ],
     }
-    if room.status == AnonRoom.Status.REVEALED and room.match and room.match.is_active and not _blocked(user, other.user):
-        data["profile"] = public_profile(other.user.profile)
+    if profile and other.user.is_active and room.status == AnonRoom.Status.REVEALED and room.match and room.match.is_active and not _blocked(user, other.user):
+        data["profile"] = public_profile(profile)
     return data
 
 
@@ -173,6 +179,9 @@ def reveal(room, user, agree):
         raise AnonError("This chat is over.", 409)
     room.participants.filter(user=user).update(wants_reveal=agree)
     other = _other_seat(room, user)
+    if other is None:
+        _close(room)
+        return False
     if not (agree and other.wants_reveal):
         return True
     b = other.user

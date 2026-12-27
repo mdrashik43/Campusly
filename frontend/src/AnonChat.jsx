@@ -87,7 +87,7 @@ export default function AnonChat({ ProfileCard }) {
           <button className="btn" disabled={!text.trim()}>Send</button>
         </form>
       </>}
-      {room.status === "ended" && <><p>This chat has ended.</p><button className="btn" onClick={reset}>Back</button></>}
+      {room.status === "ended" && <><p>This chat has ended.</p><button className="btn" onClick={() => run(async () => setState(await post("/anon/join/")))}>Find someone</button></>}
       {room.status === "revealed" && <>
         <p><b>It's a match!</b> Continue in Matches.</p>
         {room.profile && <ProfileCard p={room.profile} />}

@@ -1,3 +1,4 @@
+from django.utils import timezone
 from django.db.models import Q
 
 from matching.models import Match
@@ -34,3 +35,26 @@ def block_user(blocker, target):
     from anon_chat.services import end_rooms_between
 
     end_rooms_between(blocker, target)
+
+
+def suspend(user):
+    """Sign the student out and remove them from chat and the game. Staff are never suspended here."""
+    from django.db.models import Q
+    from rest_framework.authtoken.models import Token
+
+    from anon_chat.models import AnonParticipant, AnonQueueEntry, AnonRoom
+    from mystery_game.models import GameSession
+
+    if user.is_staff or user.is_superuser:
+        return False
+    user.is_active = False
+    user.save(update_fields=["is_active"])
+    Token.objects.filter(user=user).delete()
+    AnonQueueEntry.objects.filter(user=user).delete()
+    rooms = list(AnonParticipant.objects.filter(user=user, is_active=True).values_list("room_id", flat=True))
+    AnonRoom.objects.filter(pk__in=rooms).update(status=AnonRoom.Status.ENDED, ended_at=timezone.now())
+    AnonParticipant.objects.filter(room_id__in=rooms).update(is_active=False)
+    GameSession.objects.filter(Q(mystery_user=user) | Q(player=user), status__in=["active", "revealed"]).update(
+        status=GameSession.Status.ABANDONED
+    )
+    return True

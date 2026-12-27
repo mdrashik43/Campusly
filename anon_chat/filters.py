@@ -20,8 +20,10 @@ PATTERNS = {
              r"|\b\w+ at \w+ dot (com|net|org|bd|edu)\b",
     "link": r"https?://|\bwww\.|\b[\w-]+\.(com|net|org|io|me|bd|co|ly|gg)\b",
     "handle": r"(?<![\w])@[a-z0-9_.]{3,}",
-    "ask": r"\b(your|my|ur|amar|tomar|apnar)\s+(phone|number|num|nambar|email|gmail|mail)\b"
+    "ask": r"\b(your|ur|tomar|apnar)\s+(phone number|number|num|nambar|email|gmail)\b"
            r"|\b(number|nambar)\s+(dao|daw|den)\b",
+    "underscore": r"\b[a-z0-9.]+_[a-z0-9_.]+",
+    "gram": r"\bon (the )?gram\b",
 }
 
 
@@ -38,6 +40,7 @@ def find_contact_info(text):
         if re.search(pattern, t):
             return kind
     digits = re.sub(r"[a-z\u0980-\u09ff]+", lambda m: NUMBER_WORDS.get(m[0], m[0]), t)
+    digits = re.sub(r"(?<=\d)o|o(?=\d)", "0", digits)  # the letter o typed as zero
     if re.search(r"(?:\d[\s.\-_()/,*|+]*){7,}", digits):
         return "phone"
     for m in re.finditer(PLATFORM, t):

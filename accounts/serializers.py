@@ -1,3 +1,4 @@
+from django.conf import settings
 import re
 
 from django.contrib.auth import authenticate
@@ -48,6 +49,12 @@ class LoginSerializer(serializers.Serializer):
             username=attrs["email"].lower(),
             password=attrs["password"],
         )
+        if user is None:
+            # Only someone who knows the password is told that the account is suspended.
+            found = User.objects.filter(email=attrs["email"].lower(), is_active=False).first()
+            if found and found.check_password(attrs["password"]):
+                contact = f" Contact {settings.SUPPORT_EMAIL}." if settings.SUPPORT_EMAIL else " Contact the admin."
+                raise serializers.ValidationError("Your account is suspended." + contact)
         if user is None or not user.is_active:
             raise serializers.ValidationError("Invalid email or password.")
         attrs["user"] = user

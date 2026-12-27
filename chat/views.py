@@ -17,7 +17,8 @@ MAX_LEN = 2000
 def my_conversations(user):
     """Only conversations of ACTIVE matches the user belongs to."""
     return Conversation.objects.filter(
-        Q(match__user_a=user) | Q(match__user_b=user), match__is_active=True
+        Q(match__user_a=user) | Q(match__user_b=user), match__is_active=True,
+        match__user_a__is_active=True, match__user_b__is_active=True,
     ).select_related(
         "match__user_a__profile", "match__user_b__profile", "match__user_a__university", "match__user_b__university"
     )

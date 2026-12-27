@@ -3,6 +3,8 @@ from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.urls import reverse
 from django.utils.html import format_html
 
+from moderation.services import suspend
+
 from .models import University, User, VerificationRequest
 
 
@@ -12,6 +14,18 @@ class UserAdmin(BaseUserAdmin):
     list_display = ["email", "university", "email_confirmed", "is_university_verified", "is_staff", "is_active"]
     list_filter = ["is_university_verified", "university", "is_staff", "is_active"]
     search_fields = ["email"]
+    actions = ["suspend_users", "unsuspend_users"]
+
+    @admin.action(description="Suspend selected students", permissions=["change"])
+    def suspend_users(self, request, queryset):
+        done = sum(suspend(u) for u in queryset)
+        self.message_user(request, f"Suspended {done} account(s). Staff accounts are skipped.")
+
+    @admin.action(description="Unsuspend selected students", permissions=["change"])
+    def unsuspend_users(self, request, queryset):
+        done = queryset.update(is_active=True)
+        self.message_user(request, f"Unsuspended {done} account(s).")
+
     fieldsets = (
         (None, {"fields": ("email", "password")}),
         ("University", {"fields": ("university", "email_confirmed", "is_university_verified")}),

@@ -85,6 +85,8 @@ class MyPhotoDeleteView(APIView):
 
 def can_view_photo(viewer, photo) -> bool:
     owner = photo.profile.user
+    if not owner.is_active:
+        return False
     if owner.pk == viewer.pk:
         return True
     if GameSession.objects.filter(player=viewer, mystery_user=owner, status="revealed").exists():
