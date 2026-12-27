@@ -5,6 +5,8 @@ import Home from "./Home";
 import SafetyMenu from "./SafetyMenu";
 import Discover from "./Discover";
 import "./design.css";
+import "./pro.css";
+import Landing from "./Landing";
 
 const Err = ({ e }) => (e ? <p className="err" role="alert">{e}</p> : null);
 
@@ -456,8 +458,7 @@ export default function App() {
 
   const logout = () => api("/auth/logout/", { method: "POST" }).catch(() => {}).finally(() => { tokenStore.clear(); setUser(null); });
   if (!user)
-    return <div className="app"><div className="top"><span className="brand">Campusly</span><span className="chip">University students · 18+</span></div>
-      <Auth onAuth={(u, isNew) => { setUser(u); setWelcome(isNew); setView(isNew ? "profile" : "home"); }} /></div>;
+    return <Landing><Auth onAuth={(u, isNew) => { setUser(u); setWelcome(isNew); setView(isNew ? "profile" : "home"); }} /></Landing>;
 
   return (
     <div className="app">

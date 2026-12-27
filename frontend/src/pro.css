@@ -1,0 +1,44 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap");
+html:root:not(:has(.panel)) { background:#F6F4EF; }
+html:root[data-theme="night"]:not(:has(.panel)) { background:#100E22; }
+html .sky { display:none; }
+.app:not(.panel) {
+  --bg:#F6F4EF; --surface:#fff; --ink:#14122B; --muted:#5F5C72; --line:#E2DED3; --soft:#ECE9FB; --accent:#3D2BD6; --plum:#14122B;
+  font-family:"Instrument Sans",system-ui,sans-serif; color:var(--ink); max-width:560px; line-height:1.5;
+  & h1, & h2, & .brand, & .clue { font-family:"Bricolage Grotesque",system-ui,sans-serif; letter-spacing:-.02em; }
+  & h1 { font-size:clamp(32px,6vw,52px); font-weight:800; line-height:1.05; }
+  & .brand { font-size:24px; font-weight:800; }
+  & .btn { border-radius:10px; background:var(--accent); color:#fff; box-shadow:none; transition:filter .15s; }
+  & .btn:hover { filter:brightness(1.12); }
+  & .btn.alt { background:transparent; color:var(--ink); border:1px solid var(--ink); }
+  & .btn.link { background:none; color:var(--ink); text-decoration:underline; }
+  & .card { background:var(--surface); border:1px solid var(--line); border-radius:14px; }
+  & .input { border-radius:10px; background:var(--surface); color:var(--ink); border:1px solid var(--line); }
+  & .pill { background:var(--soft); color:var(--ink); border-radius:8px; text-decoration:none; }
+  & :focus-visible { outline:3px solid #FF6B4A; outline-offset:2px; }
+  & nav { background:var(--surface); border-top:1px solid var(--line); }
+  & nav button.on { color:var(--accent); box-shadow:inset 0 3px 0 #FF6B4A; }
+  & .feature { min-height:380px; border-radius:18px; background-size:cover; background-position:center; color:#fff; padding:28px; display:flex; flex-direction:column; justify-content:flex-end; gap:12px; }
+  & .feature p { margin:0; max-width:36ch; }
+  & .feature .btn { align-self:flex-start; background:#FF6B4A; color:#14122B; padding:0 28px; }
+  & .list { display:flex; flex-direction:column; }
+  & .list button { text-align:left; background:none; border:0; border-bottom:1px solid var(--line); padding:18px 4px; color:var(--ink); cursor:pointer; display:flex; flex-direction:column; }
+  & .list b { font-size:18px; } & .list span { color:var(--muted); }
+  & .list button:hover b { color:var(--accent); }
+}
+html[data-theme="night"] .app:not(.panel) { --bg:#100E22; --surface:#1A1733; --ink:#F3F1FF; --muted:#ADA8CA; --line:#302B52; --soft:#28224A; --accent:#6C59F5; --plum:#F3F1FF; }
+html .app.landing { max-width:1080px; padding:0 20px; gap:56px;
+  & .top { padding:20px 0 0; }
+  & .lead { display:grid; gap:32px; align-items:start; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); }
+  & .lead p { font-size:18px; color:var(--muted); max-width:40ch; }
+  & .auth { background:var(--surface); border:1px solid var(--line); border-radius:18px; }
+  & .auth h1 { font-size:24px; }
+  & .campus { width:100%; height:clamp(220px,45vw,460px); object-fit:cover; border-radius:18px; }
+  & .how ol { list-style:none; padding:0; counter-reset:s; display:grid; gap:24px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
+  & .how li { counter-increment:s; border-top:2px solid var(--ink); padding-top:14px; display:flex; flex-direction:column; gap:4px; }
+  & .how li::before { content:counter(s); font:800 28px "Bricolage Grotesque",sans-serif; color:var(--accent); }
+  & .how li span { color:var(--muted); }
+  & .safe { background:#14122B; color:#fff; border-radius:18px; padding:32px; }
+  & .safe p { max-width:56ch; margin-bottom:0; }
+  & footer { color:var(--muted); font-size:14px; padding-bottom:88px; }
+}
