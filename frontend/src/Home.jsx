@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { api } from "./api";
 import photo from "./assets/night-wide.jpg";
 
+import Friends from "./Friends";
+
 export default function Home({ go }) {
   const [matches, setMatches] = useState([]);
   useEffect(() => { api("/matches/").then(setMatches).catch(() => {}); }, []);
@@ -17,6 +19,7 @@ export default function Home({ go }) {
         <p>Read a few clues about a mystery student, make your guess, then decide.</p>
         <button className="btn" onClick={() => go("play")}>Start a round</button>
       </section>
+      <Friends />
       <div className="list">{rows.map(([k, t, d]) => <button key={k} onClick={() => go(k)}><b>{t}</b><span>{d}</span></button>)}</div>
     </main>
   );

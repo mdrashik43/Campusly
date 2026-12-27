@@ -47,3 +47,13 @@ html body .app:not(.panel) nav button.on {
   background: #6C59F5 !important;
   color: #fff !important;
 }
+
+
+/* light mode-e din-er chobi */
+html:root:not([data-theme="night"]) .app.landing img.campus {
+  content: url("./assets/day.jpg");
+}
+
+html:root:not([data-theme="night"]) .app:not(.panel) .home .feature {
+  background-image: linear-gradient(180deg, rgba(16, 13, 48, .1), rgba(16, 13, 48, .88) 80%), url("./assets/day.jpg") !important;
+}

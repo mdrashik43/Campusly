@@ -1,5 +1,7 @@
 import photo from "./assets/night-wide.jpg";
 
+import Friends from "./Friends";
+
 const STEPS = [
   ["Verify your university email", "Only students aged 18 and over can join."],
   ["Get to know someone first", "Play Guess Your Vibe or chat without names or photos."],
@@ -17,6 +19,7 @@ export default function Landing({ children }) {
         </div>
         <div className="auth" id="join">{children}</div>
       </section>
+      <Friends />
       <img className="campus" src={photo} alt="University campus building lit up at night" />
       <section className="how">
         <h2>How it works</h2>
