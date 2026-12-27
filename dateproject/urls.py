@@ -5,6 +5,7 @@ from .health import health_check
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("api/panel/", include("moderation.panel_urls")),
     path("api/health/", health_check, name="health-check"),
     path("api/auth/", include("accounts.urls")),
     path("api/profiles/", include("profiles.urls")),
