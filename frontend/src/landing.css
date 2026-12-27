@@ -1,0 +1,35 @@
+html body .app.landing { max-width:1160px; gap:96px; overflow-x:clip;
+  & h1 { font-size:clamp(52px,11vw,148px); line-height:.95; max-width:9em; position:relative; }
+  & h2 { font-size:clamp(30px,5vw,56px); }
+  & .x-hero { min-height:82vh; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:24px; position:relative; }
+  & .x-hero p { font-size:20px; max-width:34ch; position:relative; margin:0; }
+  & .x-hero .btn { display:flex; align-items:center; border-radius:99px; padding:0 32px; text-decoration:none; position:relative; }
+  & h1 > span { display:inline-block; overflow:hidden; vertical-align:top; padding-bottom:.08em; margin-right:.2em; }
+  & h1 span span { display:inline-block; animation:rise .8s cubic-bezier(.2,.9,.2,1) both; }
+  & .x-heart { position:absolute; right:-6%; top:12%; width:min(62vw,520px); filter:drop-shadow(0 40px 60px rgba(139,77,255,.45));
+    transform:perspective(700px) rotateY(calc(var(--mx,0) * 40deg)) rotateX(calc(var(--my,0) * -30deg)); transition:transform .3s ease-out; animation:throb 1.8s ease-in-out infinite; }
+  & .x-tape { overflow:hidden; rotate:-2deg; margin:0 -40px; padding:18px 0; color:#fff; background:linear-gradient(90deg,#3B7BFF,#8B4DFF,#FF3D9A); }
+  & .x-tape div { display:flex; width:max-content; animation:tape 30s linear infinite; }
+  & .x-tape span { font:800 28px "Bricolage Grotesque",sans-serif; padding:0 20px; white-space:nowrap; }
+  & .x-cards { display:grid; gap:18px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); perspective:900px; }
+  & .x-cards button { min-height:240px; border:0; border-radius:28px; cursor:pointer; padding:24px; color:#fff; font:600 24px "Bricolage Grotesque",sans-serif;
+    background:linear-gradient(150deg,#3B7BFF,#8B4DFF); rotate:calc((var(--i) - 1) * 4deg); transition:transform .6s cubic-bezier(.2,.9,.2,1), rotate .3s; }
+  & .x-cards button:hover { rotate:0deg; translate:0 -8px; }
+  & .x-cards button.on { transform:rotateY(360deg); background:linear-gradient(150deg,#8B4DFF,#FF3D9A); }
+  & .x-steps article { position:sticky; top:calc(70px + var(--i) * 28px); min-height:240px; margin-bottom:40px; padding:36px; border-radius:32px; color:#fff; background:#3B5BDB; box-shadow:0 -12px 40px rgba(20,18,43,.25); }
+  & .x-steps article:nth-child(2) { background:#7A3FE0; } & .x-steps article:nth-child(3) { background:#D92F7F; }
+  & .x-steps p { font-size:20px; max-width:34ch; }
+  & .campus { width:100%; height:clamp(240px,50vw,520px); object-fit:cover; border-radius:32px; }
+  & .x-join { display:grid; gap:32px; align-items:center; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); }
+  & .auth h1 { font-size:26px; line-height:1.15; }
+  & .auth h1 > span { overflow:visible; }
+  & .rv:not(article) { opacity:0; translate:0 60px; transition:opacity .8s, translate .8s; }
+  & .rv.in { opacity:1; translate:0 0; }
+  & article.rv { scale:.9; transition:scale .6s; } & article.rv.in { scale:1; }
+}
+@keyframes rise { from { transform:translateY(110%) rotate(6deg); } }
+@keyframes throb { 10%,30% { scale:1.08; } 20%,45% { scale:1; } }
+@keyframes tape { to { transform:translateX(-50%); } }
+@media (prefers-reduced-motion:reduce) {
+  html body .app.landing { & *, & .x-heart { animation:none !important; transition:none !important; } & .rv:not(article) { opacity:1; translate:0 0; } }
+}
