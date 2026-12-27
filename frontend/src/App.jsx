@@ -6,6 +6,7 @@ import SafetyMenu from "./SafetyMenu";
 import Discover from "./Discover";
 import "./design.css";
 import "./pro.css";
+import "./inside.css";
 import Landing from "./Landing";
 
 const Err = ({ e }) => (e ? <p className="err" role="alert">{e}</p> : null);
