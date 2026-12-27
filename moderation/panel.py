@@ -1,6 +1,7 @@
 """API for the Campusly admin page. Staff only: every view checks it on the server."""
 from datetime import timedelta
 
+from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -10,6 +11,7 @@ from rest_framework.views import APIView
 
 from accounts.models import User, VerificationRequest
 from matching.models import Match
+from profiles.models import ProfilePhoto
 
 from .models import Report
 from .services import suspend
@@ -93,6 +95,17 @@ class StudentsView(_Staff):
         ])
 
 
+def _delete(user):
+    """Remove the account, everything linked to it, and the uploaded files."""
+    files = [p.image for p in ProfilePhoto.objects.filter(profile__user=user)]
+    files += [v.document for v in VerificationRequest.objects.filter(user=user)]
+    with transaction.atomic():
+        suspend(user)  # ends any live chat or game first
+        user.delete()
+    for f in files:
+        f.storage.delete(f.name)
+
+
 class StudentActionView(_Staff):
     def post(self, request, pk):
         user = get_object_or_404(_students(), pk=pk)
@@ -102,6 +115,11 @@ class StudentActionView(_Staff):
         elif action == "unsuspend":
             user.is_active = True
             user.save(update_fields=["is_active"])
+        elif action == "delete":
+            if str(request.data.get("confirm", "")).strip().lower() != user.email.lower():
+                return Response({"detail": "The email you typed doesn't match. Nothing was deleted."}, status=400)
+            _delete(user)
+            return Response({"deleted": True})
         else:
-            return Response({"detail": "Choose suspend or unsuspend."}, status=400)
+            return Response({"detail": "Choose suspend, unsuspend or delete."}, status=400)
         return Response({"active": user.is_active})

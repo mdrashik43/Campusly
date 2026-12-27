@@ -41,3 +41,11 @@ class PanelTests(APITestCase):
         self.assertEqual(self.report.status, "dismissed")
         r = self.client.post(f"/api/panel/students/{self.boss.pk}/", {"action": "suspend"})
         self.assertEqual(r.status_code, 404)
+
+    def test_delete_needs_the_email_typed(self):
+        self.client.force_authenticate(self.boss)
+        url = f"/api/panel/students/{self.bad.pk}/"
+        self.assertEqual(self.client.post(url, {"action": "delete", "confirm": "no@x.com"}).status_code, 400)
+        self.assertTrue(User.objects.filter(pk=self.bad.pk).exists())
+        self.assertEqual(self.client.post(url, {"action": "delete", "confirm": "bad@x.com"}).status_code, 200)
+        self.assertFalse(User.objects.filter(pk=self.bad.pk).exists())

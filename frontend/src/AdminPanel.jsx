@@ -194,7 +194,11 @@ function Students() {
       <span className="muted">{s.university} · {s.verified ? "verified" : "not verified"}</span>
       <div className="actions"><button className={s.active ? "btn small" : "btn alt small"}
         onClick={() => act(`/panel/students/${s.id}/`, { action: s.active ? "suspend" : "unsuspend" }, `${s.active ? "Suspend" : "Unsuspend"} ${s.email}?`)}>
-        {s.active ? "Suspend" : "Unsuspend"}</button></div>
+        {s.active ? "Suspend" : "Unsuspend"}</button>
+        <button className="btn small danger" onClick={() => {
+          const confirm = window.prompt(`This permanently deletes the account, photos, matches, chats and reports. Type ${s.email} to confirm.`);
+          if (confirm) act(`/panel/students/${s.id}/`, { action: "delete", confirm }, `Delete ${s.email} for good?`);
+        }}>Delete</button></div>
     </div>)}
   </div>;
 }

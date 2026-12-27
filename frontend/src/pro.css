@@ -42,3 +42,8 @@ html .app.landing { max-width:1080px; padding:0 20px; gap:56px;
   & .safe p { max-width:56ch; margin-bottom:0; }
   & footer { color:var(--muted); font-size:14px; padding-bottom:88px; }
 }
+
+html body .app:not(.panel) nav button.on {
+  background: #6C59F5 !important;
+  color: #fff !important;
+}

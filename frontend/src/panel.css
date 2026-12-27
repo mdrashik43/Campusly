@@ -77,3 +77,5 @@ body:has(.panel) { background:#07060F linear-gradient(rgba(0,240,255,.07) 1px,tr
   background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.18) 3px 4px); }
 @keyframes glitch { 92% { translate:3px 0; } 94% { translate:-3px 1px; } 96% { translate:0; } }
 @media (prefers-reduced-motion:reduce) { .panel .brand { animation:none; } }
+
+.panel .btn.danger { background:#FF3B5C; color:#fff; box-shadow:4px 4px 0 #5a0d1c; }
