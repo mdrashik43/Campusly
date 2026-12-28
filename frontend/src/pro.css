@@ -57,3 +57,165 @@ html:root:not([data-theme="night"]) .app.landing img.campus {
 html:root:not([data-theme="night"]) .app:not(.panel) .home .feature {
   background-image: linear-gradient(180deg, rgba(16, 13, 48, .1), rgba(16, 13, 48, .88) 80%), url("./assets/day.jpg") !important;
 }
+
+/* Refined app shell */
+html body .app:not(.panel):not(.landing) {
+  min-height: 100vh;
+  overflow-x: hidden;
+  border-inline: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  background: var(--bg);
+}
+
+html body .app:not(.panel):not(.landing) > .top {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+  padding-bottom: 14px;
+}
+
+html body .app:not(.panel):not(.landing) .brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+html body .app:not(.panel):not(.landing) .brand-mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: #fff;
+  font: 800 18px "Bricolage Grotesque", sans-serif;
+  background: linear-gradient(135deg, #3B7BFF, #8B4DFF 55%, #FF3D9A);
+  box-shadow: 0 8px 18px rgba(139,77,255,.22);
+}
+
+html body .app:not(.panel):not(.landing) .top .actions {
+  align-items: center;
+}
+
+html body .app:not(.panel):not(.landing) .top .pill {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  min-height: 38px;
+  box-shadow: 0 4px 12px rgba(35,23,61,.05);
+}
+
+html body .app:not(.panel):not(.landing) > main {
+  width: 100%;
+  padding-top: 22px;
+  padding-bottom: 28px;
+}
+
+html body .app:not(.panel):not(.landing) .card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 28px rgba(35,23,61,.08);
+}
+
+html body .app:not(.panel):not(.landing) .input {
+  min-height: 52px;
+  box-shadow: inset 0 1px 0 rgba(35,23,61,.02);
+}
+
+html body .app:not(.panel):not(.landing) .btn {
+  letter-spacing: -.01em;
+}
+
+html body .app:not(.panel):not(.landing) nav {
+  min-height: 68px;
+  align-items: stretch;
+  margin: 0 10px 10px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 14px 32px rgba(20,18,43,.16);
+  backdrop-filter: blur(16px);
+  position: sticky;
+  bottom: 10px;
+  z-index: 5;
+}
+
+html body .app:not(.panel):not(.landing) nav button {
+  min-height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 4px 2px;
+  font-size: 11px;
+  border-radius: 16px;
+  transition: transform .18s ease, background .18s ease;
+}
+
+html body .app:not(.panel):not(.landing) nav button:active {
+  transform: scale(.94);
+}
+
+html body .app:not(.panel):not(.landing) nav .nav-icon {
+  font-size: 18px;
+  line-height: 18px;
+}
+
+html body .app:not(.panel):not(.landing) nav button.on {
+  background: var(--soft) !important;
+  color: var(--accent) !important;
+  box-shadow: none;
+}
+
+html body .app:not(.panel):not(.landing) .feature {
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.12);
+  min-height: 420px;
+  box-shadow: 0 20px 44px rgba(35,23,61,.22);
+}
+
+html body .app:not(.panel):not(.landing) .feature-kicker {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  z-index: 1;
+  border: 1px solid rgba(255,255,255,.22);
+  background: rgba(20,18,43,.38);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+html body .app:not(.panel):not(.landing) .feature h1,
+html body .app:not(.panel):not(.landing) .feature p,
+html body .app:not(.panel):not(.landing) .feature .btn {
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 860px) {
+  html body .app:not(.panel):not(.landing) {
+    max-width: 760px;
+  }
+
+  html body .app:not(.panel):not(.landing) > main {
+    padding-inline: 32px;
+  }
+
+  html body .app:not(.panel):not(.landing) .home {
+    display: grid;
+    grid-template-columns: 1.25fr .75fr;
+    align-items: start;
+  }
+
+  html body .app:not(.panel):not(.landing) .home .feature {
+    grid-row: span 2;
+  }
+}

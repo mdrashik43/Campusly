@@ -15,6 +15,7 @@ export default function Home({ go }) {
   return (
     <main className="home">
       <section className="feature" style={{ backgroundImage: `linear-gradient(180deg, rgba(16,13,48,.15), rgba(16,13,48,.92) 75%), url(${photo})` }}>
+        <span className="feature-kicker">Mystery match</span>
         <h1>Guess Your Vibe</h1>
         <p>Read a few clues about a mystery student, make your guess, then decide.</p>
         <button className="btn" onClick={() => go("play")}>Start a round</button>

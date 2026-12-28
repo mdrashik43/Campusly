@@ -463,7 +463,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <div className="top"><span className="brand">Campusly</span><div className="actions">
+      <div className="top"><div className="brand-lockup"><span className="brand-mark">C</span><span className="brand">Campusly</span></div><div className="actions">
         <button className="pill" onClick={() => setView("alerts")}>{unread ? `Alerts (${unread})` : "Alerts"}</button>
         <button className="pill" onClick={logout}>Log out</button>
       </div></div>
@@ -476,8 +476,8 @@ export default function App() {
       {view === "alerts" && <Alerts onRead={setUnread} />}
       {view === "profile" && <Profile user={user} />}
       <nav aria-label="Main">
-        {[["home", "Home"], ["discover", "Discover"], ["play", "Play"], ["matches", "Matches"], ["profile", "Profile"]].map(([k, l]) => (
-          <button key={k} className={view === k ? "on" : ""} onClick={() => setView(k)}>{l}</button>
+        {[["home", "Home", "⌂"], ["discover", "Discover", "◇"], ["play", "Play", "✦"], ["matches", "Matches", "♥"], ["profile", "Profile", "○"]].map(([k, l, icon]) => (
+          <button key={k} className={view === k ? "on" : ""} onClick={() => setView(k)}><span className="nav-icon" aria-hidden="true">{icon}</span><span>{l}</span></button>
         ))}
       </nav>
     </div>
