@@ -7,6 +7,7 @@ from rest_framework.views import APIView
 
 from accounts.permissions import IsUniversityVerified
 from moderation.models import Block
+from notifications.models import Notification
 from profiles.public import public_profile
 
 from .models import Conversation, Message
@@ -31,6 +32,16 @@ def _other(conv, user):
 
 def _msg(m, me):
     return {"id": m.pk, "body": m.body, "created_at": m.created_at, "mine": m.sender_id == me.pk, "read": m.read_at is not None}
+
+
+def _alert(to, sender, conv):
+    """One unread alert per chat, however many messages arrive. Never copies the message text."""
+    fields = {"title": "New message", "body": f"{sender.profile.display_name} sent you a message."[:300]}
+    unread = Notification.objects.filter(
+        user=to, conversation=conv, kind=Notification.Kind.MESSAGE, is_read=False
+    )
+    if not unread.update(created_at=timezone.now(), **fields):
+        Notification.objects.create(user=to, conversation=conv, kind=Notification.Kind.MESSAGE, **fields)
 
 
 class ConversationListView(APIView):
@@ -71,6 +82,7 @@ class MessagesView(APIView):
         msgs = list(qs.order_by("-id")[:100])[::-1]
         data = [_msg(m, request.user) for m in msgs]
         conv.messages.filter(read_at__isnull=True).exclude(sender=request.user).update(read_at=timezone.now())
+        Notification.objects.filter(user=request.user, conversation=conv, is_read=False).update(is_read=True)
         return Response(data)
 
     def post(self, request, pk):
@@ -82,4 +94,5 @@ class MessagesView(APIView):
         if not body or len(body) > MAX_LEN:
             return Response({"detail": f"Write a message (up to {MAX_LEN} characters)."}, status=400)
         m = Message.objects.create(conversation=conv, sender=request.user, body=body)
+        _alert(other, request.user, conv)
         return Response(_msg(m, request.user), status=201)

@@ -96,7 +96,7 @@ The token is `payload:timestamp:signature`. The confirm endpoint needs exactly t
 
 ### Incomplete
 - **Guess Your Vibe is a skeleton.** Guesses are free text, never scored, and each guess just unlocks the next clue. There are no trait guesses, no multiple choice, and no "you guessed X of Y right" payoff. Reveal needs no guess.
-- **Notifications:** `MESSAGE` kind exists but no notification is created when a message arrives.
+- **Notifications:** message alerts are done (one unread alert per chat, opens the chat, Matches badge). Delivery is by polling every 20 s; no push or email.
 - **Moderation:** reports are only listed in Django admin. No suspend or ban action, no auto-flagging after N reports.
 - **Chat:** HTTP polling only; no real-time delivery or typing/online state.
 - **Frontend:** a working single-file prototype, but it is not the planned stack (see §5).

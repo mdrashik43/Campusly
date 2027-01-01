@@ -14,6 +14,10 @@ class Notification(models.Model):
     title = models.CharField(max_length=120)
     body = models.CharField(max_length=300, blank=True)
     is_read = models.BooleanField(default=False)
+    # Set for message alerts, so the app can open the right chat.
+    conversation = models.ForeignKey(
+        "chat.Conversation", null=True, blank=True, on_delete=models.CASCADE, related_name="+"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

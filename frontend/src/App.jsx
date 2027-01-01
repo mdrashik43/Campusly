@@ -236,11 +236,15 @@ function ChatRoom({ conv, onBack }) {
   );
 }
 
-function Matches() {
+function Matches({ openId, onOpened }) {
   const [list, setList] = useState(null);
   const [chat, setChat] = useState(null);
   const { err, run } = useAction();
-  const load = () => run(async () => setList(await api("/chat/conversations/")));
+  const load = () => run(async () => {
+    const rows = await api("/chat/conversations/");
+    setList(rows);
+    if (openId) { setChat(rows.find((c) => c.id === openId) || null); onOpened(); }
+  });
   useEffect(() => { load(); }, [chat]);
   const unmatch = (id) => run(async () => { await api(`/matches/${id}/unmatch/`, { method: "POST" }); load(); });
   if (chat) return <ChatRoom conv={chat} onBack={() => setChat(null)} />;
@@ -263,10 +267,10 @@ function Matches() {
   );
 }
 
-function Alerts({ onRead }) {
+function Alerts({ onRead, openChat }) {
   const [data, setData] = useState(null);
   const { err, run } = useAction();
-  const load = () => run(async () => { const d = await api("/notifications/"); setData(d); onRead(d.unread); });
+  const load = () => run(async () => { const d = await api("/notifications/"); setData(d); onRead(d); });
   useEffect(() => { load(); }, []);
   const markAll = () => run(async () => { await api("/notifications/read/", { method: "POST" }); load(); });
   return (
@@ -278,6 +282,7 @@ function Alerts({ onRead }) {
         <div className="card" key={n.id} style={n.is_read ? {} : { borderColor: "#C93A28" }}>
           <b>{n.title}</b>
           <p className="muted" style={{ margin: "4px 0 0" }}>{n.body}</p>
+          {n.conversation && <button className="btn link" onClick={() => openChat(n.conversation)}>Open chat</button>}
         </div>
       ))}
       {data?.unread > 0 && <button className="btn alt" onClick={markAll}>Mark all as read</button>}
@@ -440,6 +445,9 @@ export default function App() {
   const [view, setView] = useState("home");
   const [welcome, setWelcome] = useState(false);
   const [unread, setUnread] = useState(0);
+  const [unreadChats, setUnreadChats] = useState(0);
+  const [openId, setOpenId] = useState(null);
+  const onAlerts = (d) => { setUnread(d.unread); setUnreadChats(d.unread_chats); };
 
   useEffect(() => {
     if (!tokenStore.get()) return setReady(true);
@@ -448,11 +456,11 @@ export default function App() {
 
   useEffect(() => {
     if (!user) return;
-    const check = () => api("/notifications/").then((d) => setUnread(d.unread)).catch(() => {});
+    const check = () => api("/notifications/").then(onAlerts).catch(() => {});
     check();
-    const t = setInterval(() => document.hidden || check(), 60000);
+    const t = setInterval(() => document.hidden || check(), 20000);
     return () => clearInterval(t);
-  }, [user]);
+  }, [user, view]);
 
   if (location.pathname === "/confirm-email") return <div className="app"><ConfirmEmail /></div>;
   if (!ready) return <div className="app"><main className="center muted">Loading...</main></div>;
@@ -472,12 +480,12 @@ export default function App() {
       {view === "discover" && <Discover ProfileCard={ProfileCard} />}
       {view === "play" && <Play goProfile={() => setView("profile")} />}
       {view === "anon" && <AnonChat ProfileCard={ProfileCard} />}
-      {view === "matches" && <Matches />}
-      {view === "alerts" && <Alerts onRead={setUnread} />}
+      {view === "matches" && <Matches openId={openId} onOpened={() => setOpenId(null)} />}
+      {view === "alerts" && <Alerts onRead={onAlerts} openChat={(id) => { setOpenId(id); setView("matches"); }} />}
       {view === "profile" && <Profile user={user} />}
       <nav aria-label="Main">
         {[["home", "Home", "⌂"], ["discover", "Discover", "◇"], ["play", "Play", "✦"], ["matches", "Matches", "♥"], ["profile", "Profile", "○"]].map(([k, l, icon]) => (
-          <button key={k} className={view === k ? "on" : ""} onClick={() => setView(k)}><span className="nav-icon" aria-hidden="true">{icon}</span><span>{l}</span></button>
+          <button key={k} className={view === k ? "on" : ""} onClick={() => setView(k)}><span className="nav-icon" aria-hidden="true">{icon}</span><span>{l}{k === "matches" && unreadChats ? ` (${unreadChats})` : ""}</span></button>
         ))}
       </nav>
     </div>
